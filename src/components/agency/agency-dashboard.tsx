@@ -236,7 +236,7 @@ function ActivityCalendar({ activity }: { activity: { date: string; count: numbe
         </div>
       </ClayWell>
       <div className="clay-muted flex items-center gap-2 text-[11px]">
-        <span>manj</span>
+        <span>less</span>
         {[0, 0.35, 0.6, 0.85, 1].map((v) => (
           <span
             key={v}
@@ -247,7 +247,7 @@ function ActivityCalendar({ activity }: { activity: { date: string; count: numbe
             }}
           />
         ))}
-        <span>več</span>
+        <span>more</span>
       </div>
     </div>
   );
@@ -309,7 +309,7 @@ function ClientCard({
             <button
               type="button"
               aria-label={`Odstrani ${client.name}`}
-              title="Odstrani spletno mesto"
+              title="Odstrani spletno siteso"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(client);
@@ -328,8 +328,8 @@ function ClientCard({
         {isUnscanned ? (
           <div className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 px-3 py-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[12px] font-semibold text-zinc-800">Pripravljeno za analizo</div>
-              <div className="text-[11px] clay-muted">Brez opravljenih meritev</div>
+              <div className="text-[12px] font-semibold text-zinc-800">Pripravljeno za auditso</div>
+              <div className="text-[11px] clay-muted">No audits yet</div>
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-900 shrink-0">
               Začni
@@ -371,7 +371,7 @@ function ClientCard({
                   />
                 </div>
                 <div className="text-[11px] clay-muted">
-                  Prva meritev · za trend izvedite še 1 analizo
+                  Prva meritev · za trend izvedite še 1 auditso
                 </div>
               </div>
             )}
@@ -396,33 +396,33 @@ function ClientCard({
 // ─── MAIN ───
 
 function formatFreeSlots(count: number): string {
-  if (count === 1) return '1 prosto mesto';
-  if (count === 2) return '2 mesti na voljo';
-  if (count === 3 || count === 4) return `${count} mesta na voljo`;
-  return `${count} mest na voljo`;
+  if (count === 1) return '1 prosto siteso';
+  if (count === 2) return '2 sitesi na voljo';
+  if (count === 3 || count === 4) return `${count} sitesa na voljo`;
+  return `${count} sites na voljo`;
 }
 
 function formatScanCount(count: number): string {
-  if (count === 1) return 'analiza';
-  if (count === 2) return 'analizi';
-  if (count === 3 || count === 4) return 'analize';
-  return 'analiz';
+  if (count === 1) return 'auditsa';
+  if (count === 2) return 'auditsi';
+  if (count === 3 || count === 4) return 'auditse';
+  return 'audits';
 }
 
 function formatSlotsAccusative(count: number): string {
-  if (count === 1) return '1 prosto mesto';
-  if (count === 2) return '2 mesti';
-  if (count === 3 || count === 4) return `${count} mesta`;
-  return `${count} mest`;
+  if (count === 1) return '1 prosto siteso';
+  if (count === 2) return '2 sitesi';
+  if (count === 3 || count === 4) return `${count} sitesa`;
+  return `${count} sites`;
 }
 
 type SortKey = 'score' | 'scans' | 'name' | 'trend';
 
 const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'score', label: 'Po oceni' },
-  { key: 'scans', label: 'Po skeniranjih' },
-  { key: 'trend', label: 'Po trendu' },
-  { key: 'name', label: 'Po imenu' },
+  { key: 'score', label: 'By score' },
+  { key: 'scans', label: 'By scans' },
+  { key: 'trend', label: 'By trend' },
+  { key: 'name', label: 'By name' },
 ];
 
 export type AgencyTab = 'agency_overview' | 'agency_clients' | 'agency_scans' | 'agency_logs' | 'agency_settings';
@@ -681,8 +681,8 @@ export function AgencyDashboard({
     : (isAdm ? Math.round(usdToCredits(kpis.spendMtd || 0)) : (credits.used || Math.round(usdToCredits(kpis.spendMtd || 0))));
 
   const usedCreditsSub = currentUser?.monthlyCredits
-    ? `${formatNumber(kpis.totalScans)} analiz · od ${formatNumber(currentUser.monthlyCredits)} vključenih`
-    : `${formatNumber(kpis.totalScans)} izvedenih analiz`;
+    ? `${formatNumber(kpis.totalScans)} audits · od ${formatNumber(currentUser.monthlyCredits)} included`
+    : `${formatNumber(kpis.totalScans)} izvedenih audits`;
 
   const GRADE_TONE: Record<Grade, string> = {
     A: 'var(--clay-mint)',
@@ -728,7 +728,7 @@ export function AgencyDashboard({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="clay-title text-2xl font-semibold">
-                {isAgency ? 'Zgodovina vseh skeniranj' : 'Zgodovina analiz'}
+                {isAgency ? 'All Scans History' : 'Scan History'}
               </h1>
               <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600 border border-zinc-200">
                 {`${audits.length} ${formatScanCount(audits.length)}`}
@@ -736,8 +736,8 @@ export function AgencyDashboard({
             </div>
             <p className="clay-muted mt-1 text-[13px]">
               {isAgency
-                ? 'Kronološki pregled vseh izvedenih analiz strank in njihovih GEO rezultatov.'
-                : 'Kronološki arhiv vseh preteklih analiz in primerjav vaših spletnih mest v AI iskalnikih.'}
+                ? 'Chronological log of all client audits and GEO scores.'
+                : 'Chronological archive of past audits and visibility comparisons.'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -746,8 +746,8 @@ export function AgencyDashboard({
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  const csv = exportScanHistoryToCsv(audits, isAgency ? 'Vse stranke agencije' : 'Moja spletna mesta');
-                  downloadCsvFile(isAgency ? 'geo-agencija-vsa-skeniranja' : 'geo-zgodovina-analiz', csv);
+                  const csv = exportScanHistoryToCsv(audits, isAgency ? 'Vse stranke agencije' : 'Moja spletna sitesa');
+                  downloadCsvFile(isAgency ? 'geo-agencija-vsa-skeniranja' : 'geo-zgodovina-audits', csv);
                 }}
                 title="Izvozi vsa skeniranja v CSV za Excel ali PowerBI"
               >
@@ -761,7 +761,7 @@ export function AgencyDashboard({
                 maxLength={100}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Iskanje analiz…"
+                placeholder="Iskanje audits…"
                 className="w-40 bg-transparent text-[12.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
               />
             </div>
@@ -773,12 +773,12 @@ export function AgencyDashboard({
             <div className="flex items-center gap-2">
               <h1 className="clay-title text-2xl font-semibold">
                 {isAgency
-                  ? (tab === 'agency_clients' ? 'Stranke agencije' : 'Nadzorna plošča agencije')
+                  ? (tab === 'agency_clients' ? 'Sites agencije' : 'Agency Dashboard')
                   : 'Moje spletne strani'}
               </h1>
               {!isAgency && (
                 <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600 border border-zinc-200">
-                  {`${planLabel} (${currentCount} / ${maxSites >= 999 ? '∞' : maxSites} mest)`}
+                  {`${planLabel} (${currentCount} / ${maxSites >= 999 ? '∞' : maxSites} sites)`}
                 </span>
               )}
             </div>
@@ -786,8 +786,8 @@ export function AgencyDashboard({
               {isAgency
                 ? (tab === 'agency_clients'
                     ? 'Pregled in upravljanje profilov vaših naročnikov.'
-                    : 'Pregled vseh strank, njihovih skeniranj in uspešnosti.')
-                : 'Pregled vaših spletnih mest, njihovih skeniranj in primerjalne uspešnosti v AI iskalnikih.'}
+                    : 'Overview of all sites, audits, and AI visibility scores.')
+                : 'Pregled vaših spletnih sites, njihovih skeniranj in primerjalne uspešnosti v AI iskalnikih.'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -796,10 +796,10 @@ export function AgencyDashboard({
                 variant={isLimitReached ? 'ghost' : 'primary'}
                 size="sm"
                 onClick={onAddNewSite}
-                title={isLimitReached ? 'Dosežena kvota v paketu' : (isAgency ? 'Dodaj novo stranko' : 'Dodaj novo spletno stran')}
+                title={isLimitReached ? 'Dosežena kvota v paketu' : (isAgency ? 'Add new site' : 'Dodaj novo spletno stran')}
               >
                 <Plus className="h-4 w-4" />
-                {isAgency ? 'Nova stranka' : 'Novo spletno mesto'}
+                {isAgency ? 'Add site' : 'Novo spletno siteso'}
               </ClayButton>
             )}
             {audits.length > 0 && (
@@ -807,8 +807,8 @@ export function AgencyDashboard({
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  const csv = exportScanHistoryToCsv(audits, isAgency ? 'Vse stranke agencije' : 'Moja spletna mesta');
-                  downloadCsvFile(isAgency ? 'geo-agencija-vsa-skeniranja' : 'geo-moja-spletna-mesta', csv);
+                  const csv = exportScanHistoryToCsv(audits, isAgency ? 'Vse stranke agencije' : 'Moja spletna sitesa');
+                  downloadCsvFile(isAgency ? 'geo-agencija-vsa-skeniranja' : 'geo-moja-spletna-sitesa', csv);
                 }}
                 title="Izvozi vsa skeniranja v CSV za Excel ali PowerBI"
               >
@@ -822,7 +822,7 @@ export function AgencyDashboard({
                 maxLength={100}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={isAgency ? 'Iskanje strank…' : 'Iskanje spletnih mest…'}
+                placeholder={isAgency ? 'Iskanje strank…' : 'Iskanje spletnih sites…'}
                 className="w-40 bg-transparent text-[12.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
               />
             </div>
@@ -838,11 +838,11 @@ export function AgencyDashboard({
           </div>
           <div className="max-w-xl space-y-2">
             <h2 className="clay-title text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-              Dobrodošli v delovnem prostoru GEOO
+              Welcome to GEO-open
             </h2>
             <p className="clay-muted text-sm sm:text-base leading-relaxed">
               {isAgency
-                ? 'Začnite z dodajanjem svojih naročnikov in strank. Spremljajte njihovo prepoznavnost v AI iskalnikih ter pripravljajte izvršna poročila.'
+                ? 'Add your first site to track AI search visibility, competitors, technical GEO readiness, and reports.'
                 : 'Začnite z merjenjem in optimizacijo prisotnosti vaše blagovne znamke v vodilnih AI iskalnikih (ChatGPT, Perplexity, Gemini in Copilot).'}
             </p>
           </div>
@@ -851,7 +851,7 @@ export function AgencyDashboard({
             <div className="bg-white/90 backdrop-blur-xs p-4 rounded-xl border border-zinc-200/80 shadow-2xs space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">1</span>
-                {isAgency ? 'Dodajte stranko' : 'Dodajte spletno stran'}
+                {isAgency ? 'Add a site' : 'Dodajte spletno stran'}
               </div>
               <p className="text-xs text-zinc-500 leading-relaxed">
                 Vnesite domeno vaše spletne strani ali trgovine. Sistem samodejno prepozna blagovno znamko in panogo.
@@ -861,7 +861,7 @@ export function AgencyDashboard({
             <div className="bg-white/90 backdrop-blur-xs p-4 rounded-xl border border-zinc-200/80 shadow-2xs space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-100 text-sky-700 text-[11px] font-bold">2</span>
-                Zaženite GEO analizo
+                Run a GEO audit
               </div>
               <p className="text-xs text-zinc-500 leading-relaxed">
                 Skenirajte vidnost, citirane vire in odgovore modelov glede vaših produktov in konkurence.
@@ -871,7 +871,7 @@ export function AgencyDashboard({
             <div className="bg-white/90 backdrop-blur-xs p-4 rounded-xl border border-zinc-200/80 shadow-2xs space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-100 text-violet-700 text-[11px] font-bold">3</span>
-                Optimizirajte vsebino
+                Optimize content
               </div>
               <p className="text-xs text-zinc-500 leading-relaxed">
                 Uporabite akcijska priporočila za robote, strukturirane podatke in vire za prevlado v odgovorih AI.
@@ -883,7 +883,7 @@ export function AgencyDashboard({
             {onAddNewSite && (
               <ClayButton variant="primary" size="lg" onClick={onAddNewSite} className="px-6 py-3 text-sm font-semibold shadow-md">
                 <Plus className="h-5 w-5 mr-1" />
-                {isAgency ? 'Dodaj prvo stranko' : 'Dodaj prvo spletno stran'}
+                {isAgency ? 'Add first site' : 'Dodaj prvo spletno stran'}
               </ClayButton>
             )}
           </div>
@@ -896,30 +896,30 @@ export function AgencyDashboard({
           {(tab === 'agency_overview' || tab === 'agency_scans') && (
             <div className={`rounded-xl border border-zinc-200/90 bg-white overflow-hidden grid grid-cols-2 sm:grid-cols-3 ${isCopilotOpen ? '2xl:grid-cols-6' : 'xl:grid-cols-6'} divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/80`}>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 truncate">{isAgency ? 'Stranke' : 'Spletna mesta'}</span>
+                <span className="text-[11px] font-medium text-zinc-500 truncate">{isAgency ? 'Sites' : 'Spletna sitesa'}</span>
                 <span className="clay-title text-2xl font-bold tabular-nums mt-1">
                   {isAgency ? formatNumber(kpis.clients) : `${formatNumber(currentCount)} / ${maxSites >= 999 ? '∞' : maxSites}`}
                 </span>
                 <span className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  {!isAgency ? (remainingSlots > 0 ? formatFreeSlots(remainingSlots) : 'Zasedena vsa mesta') : `${companies.length - kpis.unscannedClients} analiziranih`}
+                  {!isAgency ? (remainingSlots > 0 ? formatFreeSlots(remainingSlots) : 'Zasedena vsa sitesa') : `${companies.length - kpis.unscannedClients} audited`}
                 </span>
               </div>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 truncate">Skupno skeniranj</span>
+                <span className="text-[11px] font-medium text-zinc-500 truncate">Total scans</span>
                 <span className="clay-title text-2xl font-bold tabular-nums mt-1">{formatNumber(kpis.totalScans)}</span>
-                <span className="text-[11px] text-zinc-400 truncate mt-0.5">vseh analiz</span>
+                <span className="text-[11px] text-zinc-400 truncate mt-0.5">total audits</span>
               </div>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 truncate">Povprečna ocena</span>
+                <span className="text-[11px] font-medium text-zinc-500 truncate">Avg score</span>
                 <span className="clay-title text-2xl font-bold tabular-nums mt-1">{formatScore(kpis.avgScore)}</span>
-                <span className="text-[11px] text-zinc-400 truncate mt-0.5">od 100 točk</span>
+                <span className="text-[11px] text-zinc-400 truncate mt-0.5">out of 100</span>
               </div>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 truncate">{isAgency ? 'Najboljša stranka' : 'Najboljša stran'}</span>
+                <span className="text-[11px] font-medium text-zinc-500 truncate">{isAgency ? 'Top site' : 'Najboljša stran'}</span>
                 <span className="clay-title text-2xl font-bold tabular-nums mt-1">
                   {kpis.topPerformer ? formatScore(kpis.topPerformer.score) : '—'}
                 </span>
-                <span className="text-[11px] text-zinc-500 truncate mt-0.5">{kpis.topPerformer?.name || 'ni podatkov'}</span>
+                <span className="text-[11px] text-zinc-500 truncate mt-0.5">{kpis.topPerformer?.name || 'no data yet'}</span>
               </div>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
                 <span className="text-[11px] font-medium text-zinc-500 truncate">API Credits</span>
@@ -927,10 +927,10 @@ export function AgencyDashboard({
                 <span className="text-[11px] text-zinc-400 truncate mt-0.5">{usedCreditsSub}</span>
               </div>
               <div className="px-4 py-3.5 flex flex-col justify-between min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 truncate">Skeniranj ta teden</span>
+                <span className="text-[11px] font-medium text-zinc-500 truncate">Scans this week</span>
                 <span className="clay-title text-2xl font-bold tabular-nums mt-1">{formatNumber(kpis.scansThisWeek)}</span>
                 <span className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  {kpis.unscannedClients > 0 ? `${kpis.unscannedClients} ${isAgency ? 'brez skeniranja' : 'brez analiz'}` : 'zadnjih 7 dni'}
+                  {kpis.unscannedClients > 0 ? `${kpis.unscannedClients} ${isAgency ? 'not yet scanned' : 'brez audits'}` : 'zadnjih 7 dni'}
                 </span>
               </div>
             </div>
@@ -943,8 +943,8 @@ export function AgencyDashboard({
           <div className="flex items-center gap-2">
             <h2 className="clay-title text-[15px] font-semibold">
               {isAgency
-                ? `Stranke (${formatNumber(visibleClients.length)})`
-                : `Spletna mesta (${formatNumber(currentCount)} / ${maxSites >= 999 ? '∞' : maxSites})`}
+                ? `Sites (${formatNumber(visibleClients.length)})`
+                : `Spletna sitesa (${formatNumber(currentCount)} / ${maxSites >= 999 ? '∞' : maxSites})`}
             </h2>
             {!isAgency && (
               <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
@@ -985,24 +985,24 @@ export function AgencyDashboard({
             <p className="clay-muted mt-3 text-[14px] font-medium">
               {query
                 ? 'Ni zadetkov za vaše iskanje.'
-                : (isAgency ? 'Ni še dodanih naročnikov ali strank.' : 'Nimate še dodanih spletnih mest.')}
+                : (isAgency ? 'Ni še dodanih naročnikov ali strank.' : 'Nimate še dodanih spletnih sites.')}
             </p>
             <p className="clay-muted mt-1 text-[12px] max-w-sm mx-auto">
               {isAgency
                 ? 'Dodajte svojo prvo stranko in začnite meriti njeno prepoznavnost v AI iskalnikih.'
                 : maxSites === 1
-                  ? 'V vašem paketu lahko spremljate 1 spletno mesto.'
+                  ? 'V vašem paketu lahko spremljate 1 spletno siteso.'
                   : maxSites === 2
-                    ? 'V vašem paketu lahko spremljate do 2 spletni mesti.'
+                    ? 'V vašem paketu lahko spremljate do 2 spletni sitesi.'
                     : maxSites === 3 || maxSites === 4
-                      ? `V vašem paketu lahko spremljate do ${maxSites} spletna mesta.`
-                      : `V vašem paketu lahko spremljate do ${maxSites} različnih spletnih mest.`}
+                      ? `V vašem paketu lahko spremljate do ${maxSites} spletna sitesa.`
+                      : `V vašem paketu lahko spremljate do ${maxSites} različnih spletnih sites.`}
             </p>
             {!query && onAddNewSite && (
               <div className="mt-4">
                 <ClayButton variant="primary" size="sm" onClick={onAddNewSite}>
                   <Plus className="h-4 w-4" />
-                  {isAgency ? 'Dodaj prvo stranko' : 'Dodaj prvo spletno stran'}
+                  {isAgency ? 'Add first site' : 'Dodaj prvo spletno stran'}
                 </ClayButton>
               </div>
             )}
@@ -1030,13 +1030,13 @@ export function AgencyDashboard({
                   <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-100 bg-zinc-50/60">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                       {unscannedClients.length > 0
-                        ? `Pripravljeno za prvo analizo (${unscannedClients.length})`
+                        ? `Pripravljeno za prvo auditso (${unscannedClients.length})`
                         : isAgency
                           ? 'Dodajanje stranke'
                           : 'Dodajanje spletne strani'}
                     </span>
                     <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
-                      {currentCount} / {maxSites >= 999 ? '∞' : maxSites} mest
+                      {currentCount} / {maxSites >= 999 ? '∞' : maxSites} sites
                     </span>
                   </div>
 
@@ -1068,17 +1068,17 @@ export function AgencyDashboard({
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           <span className="hidden sm:inline text-[11px] text-zinc-400">
-                            Brez opravljenih meritev
+                            No audits yet
                           </span>
                           <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-zinc-900 group-hover:translate-x-0.5 transition-transform">
-                            Začni analizo
+                            Run audit
                             <ArrowRight className="h-3.5 w-3.5 text-zinc-500" />
                           </span>
                           {onDeleteCompany && (
                             <button
                               type="button"
                               aria-label={`Odstrani ${c.name}`}
-                              title="Odstrani spletno mesto"
+                              title="Odstrani spletno siteso"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setPendingDelete(c);
@@ -1105,11 +1105,11 @@ export function AgencyDashboard({
                               <Plus className="h-3.5 w-3.5" />
                             </span>
                             <span className="text-[13px] font-semibold text-zinc-800">
-                              {isAgency ? 'Dodaj novo stranko' : 'Dodaj novo spletno stran'}
+                              {isAgency ? 'Add new site' : 'Dodaj novo spletno stran'}
                             </span>
                           </div>
                           <span className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-500 group-hover:text-zinc-900">
-                            {isAgency ? 'Odpri čarovnika za stranko' : 'Dodaj spletno mesto'}
+                            {isAgency ? 'Open site wizard' : 'Dodaj spletno siteso'}
                             <ArrowRight className="h-3.5 w-3.5" />
                           </span>
                         </button>
@@ -1120,7 +1120,7 @@ export function AgencyDashboard({
                             <span>
                               {isAgency
                                 ? 'Dosegli ste kvoto naročniškega paketa.'
-                                : `Dosegli ste kvoto paketa (${currentCount} / ${maxSites} mest).`}
+                                : `Dosegli ste kvoto paketa (${currentCount} / ${maxSites} sites).`}
                             </span>
                           </div>
                           <a
@@ -1153,12 +1153,12 @@ export function AgencyDashboard({
                 Arhiv vseh skeniranj ({formatNumber(visibleScans.length)})
               </h2>
               <p className="clay-muted text-[12px]">
-                {query ? `Zadetki za iskanje "${query}"` : 'Kronološki seznam vseh izvedenih analiz z ocenami in podrobnostmi'}
+                {query ? `Zadetki za iskanje "${query}"` : 'Kronološki seznam vseh izvedenih audits z ocenami in podrobnostmi'}
               </p>
             </div>
             {visibleScans.length > 0 && (
               <span className="text-[11px] font-medium text-zinc-500">
-                Kliknite na analizo za podroben vpogled
+                Kliknite na auditso za podroben vpogled
               </span>
             )}
           </div>
@@ -1169,10 +1169,10 @@ export function AgencyDashboard({
                 <History className="h-6 w-6" />
               </div>
               <p className="clay-muted mt-3 text-[14px] font-medium">
-                {query ? 'Ni zadetkov za vaše iskanje.' : 'Ni še zabeleženih analiz.'}
+                {query ? 'Ni zadetkov za vaše iskanje.' : 'Ni še zabeleženih audits.'}
               </p>
               <p className="clay-muted mt-1 text-[12px] max-w-sm mx-auto">
-                Ko boste zagnali analizo spletnega mesta, se bo poročilo samodejno arhiviralo tukaj.
+                Ko boste zagnali auditso spletnega sitesa, se bo poročilo samodejno arhiviralo tukaj.
               </p>
             </ClayCard>
           ) : (
@@ -1180,7 +1180,7 @@ export function AgencyDashboard({
               {visibleScans.map((scan) => {
                 const score = Math.round(scan.geoScore ?? (scan as any).overallScore ?? 0);
                 const grade = gradeFromScoreLocal(score);
-                const rawTs = scan.createdAt || scan.timestamp;
+                const rawTs = scan.createdAt || scan.tisitesamp;
                 const dateStr = rawTs
                   ? new Date(rawTs).toLocaleDateString('sl-SI', {
                       day: 'numeric',
@@ -1243,7 +1243,7 @@ export function AgencyDashboard({
                         </div>
                       )}
                       <span className="text-xs font-semibold text-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200/90 bg-white hover:bg-zinc-50">
-                        Odpri analizo →
+                        Odpri auditso →
                       </span>
                     </div>
                   </div>
@@ -1259,11 +1259,11 @@ export function AgencyDashboard({
       <div className={`grid grid-cols-1 ${isCopilotOpen ? '2xl:grid-cols-2' : 'lg:grid-cols-2'} gap-4`}>
         <ClayCard pad="md" className="flex flex-col gap-3">
           <h2 className="clay-title text-[15px] font-semibold">
-            {isAgency ? 'Lestvica strank' : 'Primerjava vaših spletnih mest'}
+            {isAgency ? 'Site Leaderboard' : 'Primerjava vaših spletnih sites'}
           </h2>
           {leaderboard.length === 0 ? (
             <p className="clay-muted text-[13px]">
-              {isAgency ? 'Ni ocenjenih strank.' : 'Ni ocenjenih spletnih mest.'}
+              {isAgency ? 'No scored sites yet.' : 'Ni ocenjenih spletnih sites.'}
             </p>
           ) : (
             <div className="flex flex-col gap-0.5">
@@ -1284,8 +1284,8 @@ export function AgencyDashboard({
 
         <ClayCard pad="md" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="clay-title text-[15px] font-semibold">Aktivnost skeniranja</h2>
-            <span className="clay-muted text-[11px]">zadnjih 12 tednov</span>
+            <h2 className="clay-title text-[15px] font-semibold">Scan Activity</h2>
+            <span className="clay-muted text-[11px]">last 12 weeks</span>
           </div>
           <ActivityCalendar activity={overview.activity} />
         </ClayCard>
@@ -1296,7 +1296,7 @@ export function AgencyDashboard({
       {(tab === 'agency_overview' || tab === 'agency_clients') && (
       <div className={`grid grid-cols-1 ${isCopilotOpen ? '2xl:grid-cols-2' : 'lg:grid-cols-2'} gap-4`}>
         <ClayCard pad="md" className="flex flex-col gap-3">
-          <h2 className="clay-title text-[15px] font-semibold">Porazdelitev ocen</h2>
+          <h2 className="clay-title text-[15px] font-semibold">Grade Distribution</h2>
           <div className="flex flex-col gap-2">
             {gradeDistribution.map((g) => (
               <div key={g.grade} className="flex items-center gap-3">
@@ -1320,14 +1320,14 @@ export function AgencyDashboard({
 
         <ClayCard pad="md" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="clay-title text-[15px] font-semibold">Potrebna pozornost</h2>
+            <h2 className="clay-title text-[15px] font-semibold">Needs Attention</h2>
             <ClayChip tone={attention.length ? 'rose' : 'mint'} size="sm">
               {formatNumber(attention.length)}
             </ClayChip>
           </div>
           {attention.length === 0 ? (
             <p className="clay-muted text-[13px]">
-              {isAgency ? 'Vse stranke so v redu. 🎉' : 'Vsa vaša spletna mesta so v redu. 🎉'}
+              {isAgency ? 'Vse stranke so v redu. 🎉' : 'Vsa vaša spletna sitesa so v redu. 🎉'}
             </p>
           ) : (
             <div className="flex flex-col gap-1.5">
@@ -1393,10 +1393,10 @@ export function AgencyDashboard({
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[17px] font-semibold text-zinc-900">
-              Odstranim {pendingDelete.name}?
+              Remove {pendingDelete.name}?
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-zinc-600">
-              Izbrisali se bodo profil spletnega mesta in vsa njegova skeniranja
+              Izbrisali se bodo profil spletnega sitesa in vsa njegova skeniranja
               ({formatNumber(pendingDelete.scanCount)}) ter zgodovina poizvedb. Tega ni mogoče razveljaviti.
             </p>
             <div className="mt-5 flex justify-end gap-2">

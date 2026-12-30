@@ -1494,13 +1494,13 @@ export default function HomePage() {
     ...(isAgencyUser ? [
       {
         key: 'agency_clients' as AgencyTabKey,
-        label: 'Stranke',
+        label: 'Clients',
         icon: <Building2 />,
         badge: companies.length,
       },
       {
         key: 'agency_scans' as AgencyTabKey,
-        label: 'Skeniranja',
+        label: 'Scans',
         icon: <Activity />,
         badge: pastAudits.length,
       },

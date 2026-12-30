@@ -157,7 +157,7 @@ export function SidebarNav<T extends string = string>({
           type="button"
           onClick={onToggleCollapse}
           className="clay-focus clay-muted flex w-full items-center rounded-[var(--clay-radius-sm)] px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-zinc-100/80 hover:text-[var(--clay-ink)] cursor-pointer overflow-hidden"
-          title={collapsed ? 'Razširi stransko vrstico' : 'Skrči stransko vrstico'}
+          title={collapsed ? 'Expand stransko vrstico' : 'Collapse stransko vrstico'}
         >
           <span className="shrink-0 w-6 flex items-center justify-center">
             {collapsed ? (
@@ -171,7 +171,7 @@ export function SidebarNav<T extends string = string>({
               collapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'
             }`}
           >
-            Skrči
+            Collapse
           </span>
         </button>
         {footer}
