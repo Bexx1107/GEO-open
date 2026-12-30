@@ -1488,7 +1488,7 @@ export default function HomePage() {
   const agencyNavItems: NavItem<AgencyTabKey>[] = [
     {
       key: 'agency_overview',
-      label: isAgencyUser ? 'Pregled agencije' : `Moja spletna mesta (${companies.length}/${userMaxSites >= 999 ? '∞' : userMaxSites})`,
+      label: isAgencyUser ? 'Overview' : `Moja spletna mesta (${companies.length}/${userMaxSites >= 999 ? '∞' : userMaxSites})`,
       icon: isAgencyUser ? <LayoutDashboard /> : <Globe />,
     },
     ...(isAgencyUser ? [
@@ -1618,7 +1618,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleAgencyNav('agency_overview')}
                 className="clay-focus flex items-center min-w-0 h-11 rounded-[var(--clay-radius-xs)] hover:opacity-85 transition-opacity text-left cursor-pointer select-none overflow-hidden"
-                title={isAgencyUser ? "Pregled agencije" : "Moja spletna mesta"}
+                title={isAgencyUser ? "Overview" : "Moja spletna mesta"}
               >
                 <div className="w-[64px] flex items-center justify-center shrink-0">
                   <GeoLogo size={28} className="select-none" />

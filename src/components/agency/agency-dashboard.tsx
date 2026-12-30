@@ -822,7 +822,7 @@ export function AgencyDashboard({
                 maxLength={100}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={isAgency ? 'Iskanje strank…' : 'Iskanje spletnih sites…'}
+                placeholder={isAgency ? 'Search sites…' : 'Iskanje spletnih sites…'}
                 className="w-40 bg-transparent text-[12.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
               />
             </div>
