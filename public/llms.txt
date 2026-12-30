@@ -1,0 +1,3 @@
+# GEO-open
+
+> Self-hosted, bring-your-own-key (BYOK) dashboard for measuring and optimizing website visibility across AI search engines.

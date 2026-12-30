@@ -1,0 +1,673 @@
+/* ============================================================
+   GEO-open - Self-Hosted Fonts
+   Basic Latin + Slovenian (č, š, ž, ć, đ, Č, Š, Ž, Ć, Đ)
+   ============================================================ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/archivo.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-500.woff2') format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg-canvas: #f7f8fa;
+    --bg-surface-1: #ffffff;
+    --bg-surface-2: #f4f4f6;
+    --bg-surface-well: #f4f4f6;
+    --border-subtle: #e5e5ea;
+    --border-strong: #d1d1d6;
+    --text-title: #0b0b0f;
+    --text-body: #3c3c43;
+    --text-muted: #8e8e93;
+
+    /* ── Paper OS tokens (papermorphism × Google flat × Apple) ── */
+    --clay-bg: #f7f8fa;
+    --clay-surface: #ffffff;
+    --clay-surface-2: #fbfbfd;
+    --clay-sunken: #f3f3f6;
+    --clay-sunken-deep: #eaeaef;
+
+    /* Layered diffuse shadows — contact + mid + ambient.
+       Still single-direction (no dual-shadow neumorphism), just stacked so
+       surfaces read as physical instead of flat. */
+    --clay-shadow-out: 0 1px 2px rgba(16, 24, 40, 0.04),
+      0 2px 6px rgba(16, 24, 40, 0.03);
+    --clay-shadow-out-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+    --clay-shadow-in: inset 0 1px 2px rgba(16, 24, 40, 0.05);
+    --clay-shadow-in-sm: inset 0 1px 1px rgba(16, 24, 40, 0.04);
+    --clay-shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.03);
+
+    /* Inner top highlight — the "lit from above" cue that makes a surface
+       read as physical. Composed into every raised class. */
+    --clay-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+    --clay-radius: 14px;
+    --clay-radius-sm: 10px;
+    --clay-radius-xs: 8px;
+    --clay-radius-lg: 20px;
+
+    --clay-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+    /* ── Density scale (Comfortable) ──────────────────────────────
+       One source of truth for dashboard rhythm. Gutters are 12px so
+       panels read as a tight grid without feeling cramped. */
+    --clay-gap: 12px;
+    --clay-gap-sm: 8px;
+    --clay-gap-lg: 20px;
+    --clay-pad-card: 20px;
+    --clay-pad-card-sm: 14px;
+    --clay-row-h: 40px;
+
+    /* ── Data-viz palette ─────────────────────────────────────────
+       Charts must never hardcode hex. Ordered by prominence so
+       series 1 is always the primary subject. */
+    --viz-1: #0a84ff; /* primary / subject */
+    --viz-2: #5e5ce6; /* secondary */
+    --viz-3: #30d158; /* positive */
+    --viz-4: #ff9f0a; /* warning */
+    --viz-5: #bf5af2; /* accent */
+    --viz-6: #64d2ff; /* cool */
+    --viz-7: #ffd60a; /* highlight */
+    --viz-8: #8e8e93; /* neutral / other */
+
+    /* Semantic score colors (shared by gauges, bullets, badges) */
+    --viz-good: #30d158;
+    --viz-warn: #ff9f0a;
+    --viz-bad: #ff453a;
+    --viz-track: rgba(16, 24, 40, 0.06);
+
+    /* Hairline border — slightly stronger so edges actually define the
+       surface against the canvas. */
+    --clay-border: rgba(16, 24, 40, 0.1);
+    --clay-border-strong: rgba(16, 24, 40, 0.18);
+
+    /* Single restrained accent (Apple blue) + muted data palette */
+    --clay-accent: #0a84ff;
+    --clay-accent-soft: rgba(10, 132, 255, 0.12);
+    --clay-lavender: #5e5ce6;
+    --clay-mint: #34c759;
+    --clay-peach: #ff9f0a;
+    --clay-sky: #0a84ff;
+    --clay-butter: #ffd60a;
+    --clay-rose: #64748b;
+    --clay-sage: #30d158;
+    --clay-lilac: #bf5af2;
+
+    --clay-ink: #0b0b0f;
+    --clay-ink-soft: #3c3c43;
+    --clay-ink-muted: #8e8e93;
+  }
+
+  body {
+    /* Subtle vertical gradient so raised cards sit *on* something rather
+       than floating in a flat field. Fixed so it doesn't scroll. */
+    background-color: var(--clay-bg);
+    color: var(--clay-ink-soft);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.014em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Prevent Chrome / Safari / Edge autofill from turning inputs blue/yellow */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #0f172a !important;
+    caret-color: #0f172a !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+/* ── Legacy surface aliases → Clay OS ─────────────────────────────
+   These class names are used across ~20 legacy components. Redefining
+   them here converts every consumer to clay in one place, so the old
+   zinc "Linear-grade" look disappears app-wide without touching each
+   component's markup. */
+.surface-card,
+.pro-card {
+  background-color: var(--clay-surface);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius);
+  box-shadow: var(--clay-shadow-out), var(--clay-highlight);
+  transition: box-shadow 0.22s var(--clay-ease), transform 0.22s var(--clay-ease);
+}
+
+.surface-card:hover,
+.pro-card:hover {
+  border-color: var(--clay-border-strong);
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.05), var(--clay-highlight);
+}
+
+/* Precision Inset Well → flat sunken */
+.surface-well {
+  background-color: var(--clay-sunken);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-sm);
+  box-shadow: var(--clay-shadow-in);
+}
+
+/* ── Legacy zinc → clay remap (scoped to .clay-app) ───────────────
+   The audit-mode tabs (technical, competitors, responses, actions,
+   table) are ~150KB of JSX using hardcoded zinc utilities. Rather than
+   hand-edit every class, remap the common ones here. Scoped to
+   `.clay-app` so the dark /admin panel and print styles are untouched.
+   Descendant selectors outrank Tailwind's single-class utilities. */
+.clay-app .bg-white {
+  background-color: var(--clay-surface);
+}
+.clay-app .bg-zinc-50,
+.clay-app .bg-zinc-50\/80,
+.clay-app .bg-zinc-50\/50,
+.clay-app .bg-zinc-100,
+.clay-app .bg-zinc-100\/70,
+.clay-app .bg-zinc-100\/80 {
+  background-color: var(--clay-sunken);
+}
+.clay-app .bg-zinc-200\/70 {
+  background-color: var(--clay-sunken-deep);
+}
+
+.clay-app .border-zinc-100,
+.clay-app .border-zinc-200,
+.clay-app .border-zinc-200\/80,
+.clay-app .border-zinc-200\/90,
+.clay-app .border-zinc-200\/70,
+.clay-app .border-zinc-200\/60,
+.clay-app .border-zinc-300 {
+  border-color: var(--clay-border);
+}
+
+.clay-app .text-zinc-950,
+.clay-app .text-zinc-900 {
+  color: var(--clay-ink);
+}
+.clay-app .text-zinc-800,
+.clay-app .text-zinc-700 {
+  color: var(--clay-ink-soft);
+}
+.clay-app .text-zinc-600,
+.clay-app .text-zinc-500 {
+  color: var(--clay-ink-muted);
+}
+.clay-app .text-zinc-400 {
+  color: var(--clay-ink-muted);
+  opacity: 0.85;
+}
+
+/* Legacy flat shadows → clay soft */
+.clay-app .shadow-2xs,
+.clay-app .shadow-sm,
+.clay-app .shadow-xs {
+  box-shadow: var(--clay-shadow-soft);
+}
+.clay-app .shadow-md,
+.clay-app .shadow-lg,
+.clay-app .shadow-xl,
+.clay-app .shadow-2xl {
+  box-shadow: var(--clay-shadow-out);
+}
+
+/* Hover states — Tailwind emits `.hover\:bg-zinc-100:hover` (0,2,0);
+   our descendant selector is (0,3,0) so it wins without !important. */
+.clay-app .hover\:bg-zinc-50:hover,
+.clay-app .hover\:bg-zinc-100:hover,
+.clay-app .hover\:bg-zinc-200\/80:hover,
+.clay-app .hover\:bg-zinc-200\/70:hover {
+  background-color: var(--clay-sunken-deep);
+}
+.clay-app .hover\:bg-white:hover,
+.clay-app .hover\:bg-white\/50:hover,
+.clay-app .hover\:bg-white\/60:hover {
+  background-color: var(--clay-surface-2);
+}
+.clay-app .hover\:text-zinc-950:hover,
+.clay-app .hover\:text-zinc-900:hover,
+.clay-app .hover\:text-zinc-800:hover,
+.clay-app .hover\:text-zinc-700:hover {
+  color: var(--clay-ink);
+}
+.clay-app .hover\:border-zinc-200:hover,
+.clay-app .hover\:border-zinc-300:hover {
+  border-color: var(--clay-border-strong);
+}
+
+/* Extra opacity variants used by the header / modals */
+.clay-app .bg-zinc-100\/90,
+.clay-app .bg-zinc-100\/60,
+.clay-app .bg-zinc-200\/80 {
+  background-color: var(--clay-sunken);
+}
+.clay-app .bg-zinc-50\/40,
+.clay-app .bg-zinc-500\/\[0\.03\] {
+  background-color: var(--clay-sunken);
+}
+
+/* ── Paper OS surfaces ─────────────────────────────────────────── */
+.clay-raised {
+  background-color: var(--clay-surface);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius);
+  box-shadow: var(--clay-shadow-out), var(--clay-highlight);
+}
+
+.clay-raised-sm {
+  background-color: var(--clay-surface);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-sm);
+  box-shadow: var(--clay-shadow-out-sm), var(--clay-highlight);
+}
+
+.clay-sunken {
+  background-color: var(--clay-sunken);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-sm);
+  box-shadow: var(--clay-shadow-in);
+}
+
+.clay-sunken-sm {
+  background-color: var(--clay-sunken);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-xs);
+  box-shadow: var(--clay-shadow-in-sm);
+}
+
+.clay-sunken-sm.rounded-full,
+.clay-sunken.rounded-full,
+.clay-well.rounded-full {
+  border-radius: 9999px !important;
+}
+
+.clay-flat {
+  background-color: var(--clay-surface);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-sm);
+  box-shadow: var(--clay-shadow-soft), var(--clay-highlight);
+}
+
+/* Large-radius raised surface — for hero panels and top-level sections. */
+.clay-raised-lg {
+  background-color: var(--clay-surface);
+  border: 1px solid var(--clay-border);
+  border-radius: var(--clay-radius-lg);
+  box-shadow: var(--clay-shadow-out), var(--clay-highlight);
+}
+
+/* Inset track — the groove a bar/gauge/progress fills. Never raised. */
+.clay-inset-track {
+  background-color: var(--clay-sunken);
+  border-radius: 9999px;
+  box-shadow: var(--clay-shadow-in-sm);
+  /* Hairline top shade so the groove reads as cut into the surface. */
+  border-top: 1px solid rgba(16, 24, 40, 0.06);
+}
+
+/* ── Dashboard grid ──────────────────────────────────────────────
+   12-column rhythm shared by every dashboard. Gutters come from the
+   density scale so all panels align to one vertical grid. */
+.clay-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--clay-gap);
+}
+
+@media (max-width: 1024px) {
+  .clay-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .clay-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Span helpers — collapse gracefully at each breakpoint. */
+.clay-span-3 { grid-column: span 3; }
+.clay-span-4 { grid-column: span 4; }
+.clay-span-6 { grid-column: span 6; }
+.clay-span-8 { grid-column: span 8; }
+.clay-span-9 { grid-column: span 9; }
+.clay-span-12 { grid-column: span 12; }
+
+@media (max-width: 1024px) {
+  .clay-span-3,
+  .clay-span-4 { grid-column: span 3; }
+  .clay-span-8,
+  .clay-span-9 { grid-column: span 6; }
+}
+
+@media (max-width: 640px) {
+  .clay-span-3,
+  .clay-span-4,
+  .clay-span-6,
+  .clay-span-8,
+  .clay-span-9,
+  .clay-span-12 {
+    grid-column: span 1;
+  }
+}
+
+/* Interactive: subtle lift on hover, gentle press on active */
+.clay-pressable {
+  transition: border-color 0.18s var(--clay-ease), box-shadow 0.18s var(--clay-ease), background-color 0.18s var(--clay-ease);
+}
+.clay-pressable:hover {
+  border-color: var(--clay-border-strong);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06), var(--clay-highlight);
+}
+.clay-pressable:active {
+  box-shadow: var(--clay-shadow-in-sm);
+}
+
+.clay-focus:focus-visible {
+  outline: 2px solid rgba(10, 132, 255, 0.55);
+  outline-offset: 2px;
+}
+
+/* Clay text helpers */
+h1, h2, .clay-title {
+  font-family: 'Archivo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--clay-ink);
+  letter-spacing: -0.025em;
+}
+.clay-body {
+  color: var(--clay-ink-soft);
+}
+.clay-muted {
+  color: var(--clay-ink-muted);
+}
+
+/* Micro bar indicator */
+.score-fill-emerald {
+  background: #10b981;
+}
+
+.score-fill-amber {
+  background: #f59e0b;
+}
+
+.score-fill-rose {
+  background: #64748b;
+}
+
+.score-fill-blue {
+  background: #3b82f6;
+}
+
+/* Number formatting */
+.num-mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Modern Dark Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.45);
+}
+
+/* Hide scrollbars completely while maintaining native touch / trackpad scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-card,
+  .pro-card,
+  .clay-pressable {
+    transition: box-shadow 0.22s var(--clay-ease);
+  }
+  .clay-pressable:hover,
+  .clay-pressable:active {
+    transform: none;
+  }
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
+  .animate-in,
+  .animate-out {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+  }
+}
+
+/* Executive Agency Print Engine */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide interactive application chrome during report printing */
+  header,
+  footer,
+  main,
+  aside,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Make report container full width without modal backdrop */
+  #executive-report-modal-backdrop,
+  #portfolio-report-modal-backdrop {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+  }
+
+  #executive-report-document,
+  #portfolio-report-document {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* High-Contrast Print Typography: Force dark text regardless of dark mode classes */
+  #executive-report-document h1,
+  #executive-report-document h2,
+  #executive-report-document h3,
+  #executive-report-document h4,
+  #executive-report-document strong,
+  #executive-report-document b,
+  #portfolio-report-document h1,
+  #portfolio-report-document h2,
+  #portfolio-report-document h3,
+  #portfolio-report-document h4,
+  #portfolio-report-document strong,
+  #portfolio-report-document b {
+    color: #0f172a !important;
+  }
+
+  #executive-report-document p,
+  #executive-report-document td {
+    color: #334155 !important;
+  }
+
+  #executive-report-document .text-white,
+  #executive-report-document .text-zinc-950,
+  #executive-report-document .text-zinc-900 {
+    color: #0f172a !important;
+  }
+
+  #executive-report-document .text-zinc-800 {
+    color: #1e293b !important;
+  }
+
+  #executive-report-document .text-zinc-600,
+  #executive-report-document .text-zinc-500,
+  #executive-report-document .text-zinc-400 {
+    color: #475569 !important;
+  }
+
+  /* Clean background cards on paper */
+  #executive-report-document [class*="bg-zinc-50"],
+  #executive-report-document [class*="bg-white/"] {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+  }
+
+  #executive-report-document [class*="border-zinc"] {
+    border-color: #e2e8f0 !important;
+  }
+
+  /* Status Colors in Print */
+  #executive-report-document .text-emerald-600,
+  #executive-report-document .text-emerald-700,
+  #executive-report-document .text-emerald-800,
+  #executive-report-document .dark\:text-emerald-300,
+  #executive-report-document .dark\:text-emerald-400 {
+    color: #047857 !important;
+  }
+
+  #executive-report-document .text-amber-600,
+  #executive-report-document .text-amber-700,
+  #executive-report-document .text-amber-800,
+  #executive-report-document .dark\:text-amber-300,
+  #executive-report-document .dark\:text-amber-400 {
+    color: #b45309 !important;
+  }
+
+  #executive-report-document .text-rose-600,
+  #executive-report-document .text-rose-700,
+  #executive-report-document .text-rose-800,
+  #executive-report-document .dark\:text-rose-300,
+  #executive-report-document .dark\:text-rose-400 {
+    color: #475569 !important;
+  }
+
+  #executive-report-document .text-blue-600,
+  #executive-report-document .text-blue-700,
+  #executive-report-document .dark\:text-blue-400 {
+    color: #1d4ed8 !important;
+  }
+
+  /* Traffic light cards print styling */
+  #executive-report-document [class*="bg-emerald-500/10"] {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+  }
+  #executive-report-document [class*="bg-amber-500/10"] {
+    background-color: #fffbeb !important;
+    border-color: #fde68a !important;
+  }
+  #executive-report-document [class*="bg-rose-500/10"] {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+  }
+  #executive-report-document [class*="bg-blue-500/10"] {
+    background-color: #eff6ff !important;
+    border-color: #bfdbfe !important;
+  }
+
+  /* Tables in print */
+  #executive-report-document table {
+    border-collapse: collapse !important;
+  }
+  #executive-report-document th {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+  }
+  #executive-report-document td {
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+}

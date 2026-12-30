@@ -1,0 +1,39 @@
+{
+  "name": "geo-open",
+  "version": "1.0.0",
+  "description": "Self-hosted, bring-your-own-key AI Search & GEO dashboard",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "dev": "NODE_OPTIONS='--max-old-space-size=2048' next dev -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.470.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.0",
+    "sharp": "^0.35.5",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.0.1",
+    "@types/react-dom": "^19.0.1",
+    "autoprefixer": "^10.5.5",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2",
+    "vite": "^7.3.7",
+    "vitest": "^5.0.5"
+  }
+}

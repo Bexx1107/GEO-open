@@ -1,0 +1,6 @@
+# GEO-open Documentation
+
+Self-hosted single-user Generative Engine Optimization (GEO) dashboard.
+
+- Configure your own provider API keys in Settings (OpenAI, Anthropic, Gemini, Perplexity, DataForSEO, SerpAPI, Firecrawl, Ollama).
+- Track audits, competitor share-of-model, technical GEO signals, API call logs, latency, and token costs locally in PostgreSQL.
