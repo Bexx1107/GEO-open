@@ -413,7 +413,7 @@ export function buildAgencyOverview(
       attention.push({
         companyId: c.companyId,
         name: c.name,
-        reason: 'Še ni bilo skenirano',
+        reason: 'Not scanned yet',
         severity: 'medium',
       });
       continue;
@@ -422,7 +422,7 @@ export function buildAgencyOverview(
       attention.push({
         companyId: c.companyId,
         name: c.name,
-        reason: `Ocena padla za ${Math.abs(c.delta).toFixed(1)}`,
+        reason: `Score dropped by ${Math.abs(c.delta).toFixed(1)}`,
         severity: 'high',
       });
       continue;
@@ -431,7 +431,7 @@ export function buildAgencyOverview(
       attention.push({
         companyId: c.companyId,
         name: c.name,
-        reason: `Zadnje skeniranje pred ${c.daysSinceScan} dnevi`,
+        reason: `Last scanned ${c.daysSinceScan} days ago`,
         severity: 'medium',
       });
     }

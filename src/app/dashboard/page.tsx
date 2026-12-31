@@ -66,7 +66,7 @@ type TabKey = 'overview' | 'technical' | 'competitors' | 'profiling' | 'table' |
 type AgencyTabKey = 'agency_overview' | 'agency_clients' | 'agency_scans' | 'agency_logs' | 'agency_settings' | 'back_to_brand';
 
 export default function HomePage() {
-  const { lang, t } = useTranslation();
+  const { lang, locale, setLocale, t } = useTranslation();
   const [phase, setPhase] = useState<AuditPhase>('idle');
   const phaseRef = useRef<AuditPhase>(phase);
   useEffect(() => {
@@ -1485,28 +1485,35 @@ export default function HomePage() {
   const userMaxSites = currentUser?.maxSites ?? (isAgencyUser ? 999 : getPlanLimits(currentUser?.plan).maxSites);
 
   // Agency or Sites nav: shown when no brand is selected.
+  const isSl = locale === 'sl';
   const agencyNavItems: NavItem<AgencyTabKey>[] = [
     {
       key: 'agency_overview',
-      label: isAgencyUser ? 'Overview' : `Moja spletna mesta (${companies.length}/${userMaxSites >= 999 ? '∞' : userMaxSites})`,
+      label: isAgencyUser
+        ? isSl
+          ? 'Pregled'
+          : 'Overview'
+        : isSl
+          ? `Moja spletna mesta (${companies.length}/${userMaxSites >= 999 ? '∞' : userMaxSites})`
+          : `My sites (${companies.length}/${userMaxSites >= 999 ? '∞' : userMaxSites})`,
       icon: isAgencyUser ? <LayoutDashboard /> : <Globe />,
     },
     ...(isAgencyUser ? [
       {
         key: 'agency_clients' as AgencyTabKey,
-        label: 'Clients',
+        label: isSl ? 'Stranke' : 'Clients',
         icon: <Building2 />,
         badge: companies.length,
       },
       {
         key: 'agency_scans' as AgencyTabKey,
-        label: 'Scans',
+        label: isSl ? 'Skeniranja' : 'Scans',
         icon: <Activity />,
         badge: pastAudits.length,
       },
     ] : []),
-    { key: 'agency_logs', label: 'Analytics & Logs', icon: <Gauge /> },
-    { key: 'agency_settings', label: 'Settings', icon: <Settings /> },
+    { key: 'agency_logs', label: isSl ? 'Analitika in dnevniki' : 'Analytics & Logs', icon: <Gauge /> },
+    { key: 'agency_settings', label: isSl ? 'Nastavitve' : 'Settings', icon: <Settings /> },
   ];
 
   // The dashboard shell sidebar is always visible once the agency has clients,
@@ -1546,7 +1553,13 @@ export default function HomePage() {
       ? [
           {
             key: 'back_to_brand',
-            label: activeCompany ? `Nazaj na ${activeCompany.name}` : 'Nazaj na pregled',
+            label: isSl
+              ? activeCompany
+                ? `Nazaj na ${activeCompany.name}`
+                : 'Nazaj na pregled'
+              : activeCompany
+                ? `Back to ${activeCompany.name}`
+                : 'Back to overview',
             icon: <ArrowLeft className="h-4 w-4 text-blue-600" />,
           },
         ]
@@ -1609,8 +1622,8 @@ export default function HomePage() {
             onChange={handleAgencyNav}
             collapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-            groupLabel={isAgencyUser ? "Agencija" : "Meni"}
-            secondaryLabel={phase === 'complete' ? "Poročilo" : undefined}
+            groupLabel={isAgencyUser ? (isSl ? 'Agencija' : 'Agency') : (isSl ? 'Delovni prostor' : 'Workspace')}
+            secondaryLabel={phase === 'complete' ? (isSl ? 'Poročilo' : 'Report') : undefined}
             secondaryItems={secondarySidebarItems}
             dockedWidget={dockedAuditWidget}
             header={
@@ -1618,7 +1631,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleAgencyNav('agency_overview')}
                 className="clay-focus flex items-center min-w-0 h-11 rounded-[var(--clay-radius-xs)] hover:opacity-85 transition-opacity text-left cursor-pointer select-none overflow-hidden"
-                title={isAgencyUser ? "Overview" : "Moja spletna mesta"}
+                title={isAgencyUser ? (isSl ? 'Pregled' : 'Overview') : (isSl ? 'Moja spletna mesta' : 'My sites')}
               >
                 <div className="w-[64px] flex items-center justify-center shrink-0">
                   <GeoLogo size={28} className="select-none" />
@@ -1642,6 +1655,8 @@ export default function HomePage() {
                 currentUser={currentUser}
                 auditCount={pastAudits.length}
                 hasApiKeys={hasApiKeys}
+                locale={locale}
+                onSetLocale={setLocale}
               />
             }
           />

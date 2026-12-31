@@ -436,18 +436,24 @@ export function CompanyManagerModal({
             <div>
               <div className="flex items-center space-x-2">
                 <h3 className="font-semibold text-zinc-900  text-sm tracking-tight">
-                  {isAgency ? t('companyManager.title') : 'Moja spletna mesta'}
+                  {isAgency ? t('companyManager.title') : 'My Sites'}
                 </h3>
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                  {isAgency ? 'Agencija' : `${currentCount} / ${maxSites >= 999 ? '∞' : maxSites} mest`}
+                  {isAgency
+                    ? uiLang === 'sl'
+                      ? 'Delovni prostor'
+                      : 'Workspace'
+                    : `${currentCount} / ${maxSites >= 999 ? '∞' : maxSites} ${uiLang === 'sl' ? 'mest' : 'sites'}`}
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 ">
                 {isAgency
                   ? t('companyManager.subtitle')
-                  : maxSites <= 1
-                    ? 'Upravljajte vaše spletno mesto (1 v vašem paketu) in njegove privzete nastavitve.'
-                    : `Upravljajte vaša spletna mesta (do ${maxSites} v vašem paketu) in njihove privzete nastavitve.`}
+                  : uiLang === 'sl'
+                    ? maxSites <= 1
+                      ? 'Upravljajte vaše spletno mesto in njegove privzete nastavitve.'
+                      : `Upravljajte vaša spletna mesta (do ${maxSites}) in njihove privzete nastavitve.`
+                    : `Manage your websites and their default audit settings.`}
               </p>
             </div>
           </div>
@@ -461,7 +467,7 @@ export function CompanyManagerModal({
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 text-white text-xs font-medium hover:bg-zinc-800  transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{isAgency ? t('companyManager.newClient') : 'Novo spletno mesto'}</span>
+                  <span>{isAgency ? t('companyManager.newClient') : uiLang === 'sl' ? 'Novo spletno mesto' : 'New site'}</span>
                 </button>
               ) : onOpenUpgradeModal ? (
                 <button
@@ -550,7 +556,7 @@ export function CompanyManagerModal({
                     type="text"
                     required
                     maxLength={80}
-                    placeholder="npr. The Other ali Harvey Norman"
+                    placeholder={uiLang === 'sl' ? 'npr. Moja blagovna znamka' : 'e.g. Acme Corp'}
                     value={editingCompany.name || ''}
                     onChange={(e) => handleNameChange(e.target.value)}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200  bg-zinc-50/60  text-zinc-900  focus:outline-none focus:border-zinc-400 "
@@ -590,7 +596,7 @@ export function CompanyManagerModal({
                     type="text"
                     required
                     maxLength={120}
-                    placeholder="npr. theother.si ali bigbang.si"
+                    placeholder={uiLang === 'sl' ? 'npr. example.si' : 'e.g. example.com'}
                     value={editingCompany.domain || ''}
                     onChange={(e) => handleDomainChange(e.target.value)}
                     onBlur={() => {
@@ -633,7 +639,7 @@ export function CompanyManagerModal({
                   <input
                     type="text"
                     maxLength={80}
-                    placeholder="npr. Marketing & Digitalna Agencija"
+                    placeholder={uiLang === 'sl' ? 'npr. Marketing in digitalna agencija' : 'e.g. Marketing & Digital Agency'}
                     value={editingCompany.industry || ''}
                     onChange={(e) => {
                       setHasManuallyEditedIndustry(true);
@@ -655,7 +661,7 @@ export function CompanyManagerModal({
                   <input
                     type="text"
                     maxLength={60}
-                    placeholder="npr. Slovenija ali Global"
+                    placeholder={uiLang === 'sl' ? 'npr. Slovenija ali Global' : 'e.g. United States or Global'}
                     value={editingCompany.marketCountry || editingCompany.location || 'Slovenija'}
                     onChange={(e) => setEditingCompany({ ...editingCompany, marketCountry: e.target.value, location: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200  bg-zinc-50/60  text-zinc-900  focus:outline-none focus:border-zinc-400 "
@@ -721,7 +727,7 @@ export function CompanyManagerModal({
                 <input
                   type="text"
                   maxLength={250}
-                  placeholder="npr. DROM agency, Futura DDB, Agencija 101, Pristop, Madwise"
+                  placeholder={uiLang === 'sl' ? 'npr. Tekmec A, Tekmec B, Tekmec C' : 'e.g. Competitor A, Competitor B, Competitor C'}
                   value={competitorsText}
                   onChange={(e) => {
                     setHasManuallyEditedCompetitors(true);
@@ -796,7 +802,7 @@ export function CompanyManagerModal({
                 <textarea
                   rows={2}
                   maxLength={1000}
-                  placeholder="npr. Cilj za Q4 2026: povečati delež priporočil za spalne garniture in prehiteti Big Bang."
+                  placeholder={uiLang === 'sl' ? 'npr. Cilj Q4 2026: povečati AI vidnost in delež priporočil.' : 'e.g. Q4 2026 goal: increase AI visibility and recommendation share.'}
                   value={editingCompany.notes || ''}
                   onChange={(e) => setEditingCompany({ ...editingCompany, notes: e.target.value })}
                   className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200  bg-zinc-50/60  text-zinc-900  focus:outline-none focus:border-zinc-400 "
@@ -809,7 +815,7 @@ export function CompanyManagerModal({
                   onClick={onClose}
                   className="px-3 py-1.5 text-xs text-zinc-600  hover:text-zinc-900  rounded-lg hover:bg-zinc-100  transition-colors cursor-pointer"
                 >
-                  Prekliči
+                  {uiLang === 'sl' ? 'Prekliči' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
@@ -833,15 +839,11 @@ export function CompanyManagerModal({
                     <div>
                       <span className="font-semibold">
                         {isAgency
-                          ? `Zasedena vsa mesta za stranke (${currentCount} / ${maxSites})`
-                          : `Zasedena vsa mesta (${currentCount} / ${maxSites})`}
+                          ? `All site slots used (${currentCount} / ${maxSites})`
+                          : `Limit reached (${currentCount} / ${maxSites})`}
                       </span>
                       <p className="text-[11px] text-amber-800/90 mt-0.5">
-                        {isAgency
-                          ? `Dosegli ste zgornjo mejo mest v bazi (${maxSites}). Za dodatno povečanje kontaktirajte podporo.`
-                          : isTrial || maxSites <= 1
-                            ? 'Brezplačni testni paket in paket Štart vključujeta 1 spletno mesto. Za neomejeno dodajanje podjetij in blagovnih znamk nadgradite na paket Pro ali Agencija.'
-                            : `Dosegli ste zgornjo mejo mest (${maxSites}). Za povečanje kvote kontaktirajte podporo.`}
+                        {`You have reached the configured site limit (${maxSites}) for this workspace.`}
                       </p>
                     </div>
                   </div>
@@ -877,7 +879,7 @@ export function CompanyManagerModal({
                 <input
                   type="text"
                   maxLength={100}
-                  placeholder={isAgency ? t('companyManager.searchPlaceholder') : 'Išči po imenu ali domeni spletnega mesta...'}
+                  placeholder={isAgency ? t('companyManager.searchPlaceholder') : uiLang === 'sl' ? 'Išči po imenu ali domeni spletnega mesta...' : 'Search by site name or domain...'}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200  bg-zinc-50/60  text-zinc-900  placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400  font-mono"

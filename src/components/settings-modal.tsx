@@ -77,7 +77,7 @@ export function SettingsModal({
     agencyWebsite: '',
     agencyTagline: '',
     agencyEmail: '',
-    defaultLocale: 'sl',
+    defaultLocale: 'en',
   });
 
   const [loading, setLoading] = useState(false);
@@ -194,7 +194,7 @@ export function SettingsModal({
           agencyWebsite: b.agencyWebsite ?? data.settings?.agencyWebsite ?? '',
           agencyTagline: b.agencyTagline ?? data.settings?.agencyTagline ?? '',
           agencyEmail: b.agencyEmail ?? data.settings?.agencyEmail ?? '',
-          defaultLocale: data.settings?.defaultLocale || 'sl',
+          defaultLocale: data.settings?.defaultLocale || 'en',
         }));
       }
     } catch {
@@ -233,7 +233,7 @@ export function SettingsModal({
         });
         if (!res.ok) throw new Error('Shranjevanje ni uspelo');
       } else {
-        throw new Error('Za prilagoditev znamke izberite zavihek Znamka & Profil (paket Agencija).');
+        throw new Error('To customize branding, select the Brand & Profile tab.');
       }
       setSavedSuccess(true);
       onSaved();
@@ -585,7 +585,7 @@ export function SettingsModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 w-fit"
                   >
-                    <span>Nadgradi na Agencijo</span>
+                    <span>Manage in Settings</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -759,7 +759,7 @@ export function SettingsModal({
                     Privzeti geografski trg &amp; jezik poizvedb
                   </label>
                   <select
-                    value={settings.defaultLocale || 'sl'}
+                    value={settings.defaultLocale || 'en'}
                     onChange={(e) => setSettings({ ...settings, defaultLocale: e.target.value })}
                     className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-zinc-400 text-zinc-900"
                   >
