@@ -39,7 +39,7 @@ export function ElementInspector({
     const copilotSection =
       el.getAttribute('data-copilot-section') ||
       el.closest('[data-copilot-section]')?.getAttribute('data-copilot-section') ||
-      'Splošno';
+      'General';
 
     const target =
       ((copilotId ? el.closest(`[data-copilot-id="${copilotId}"]`) : el) as HTMLElement) || el;
@@ -165,11 +165,11 @@ export function ElementInspector({
         className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-2.5 px-4 py-2 bg-[#12141a]/95 text-zinc-100 rounded-full shadow-2xl border border-white/[0.12] backdrop-blur-md text-xs font-mono font-medium animate-in fade-in slide-in-from-top-4"
       >
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-        <span>🎯 Način označevanja: Kliknite element na strani</span>
+        <span>🎯 Inspect mode: Click an element on the page</span>
         <button
           onClick={onStopInspecting}
           className="ml-2 p-0.5 hover:bg-zinc-800 rounded-full transition-colors text-zinc-400 hover:text-white cursor-pointer"
-          title="Prekliči (Esc)"
+          title="Cancel (Esc)"
         >
           <X className="w-3.5 h-3.5" />
         </button>

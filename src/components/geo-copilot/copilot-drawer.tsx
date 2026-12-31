@@ -10,7 +10,6 @@ import {
   CopilotThread,
 } from '@/lib/copilot/types';
 import { GEOScoreResult, CompanyProfile } from '@/lib/types';
-import { chargeCredits, getUserCredits, formatCredits } from '@/lib/constants/credits';
 import { CopilotMarkdown } from './copilot-markdown';
 import {
   Sparkles,
@@ -24,7 +23,6 @@ import {
   Wrench,
   Bot,
   User,
-  Coins,
   Cpu,
   MessageSquare,
   ChevronDown,
@@ -59,22 +57,22 @@ const DEFAULT_MODEL: CopilotModel = 'gpt-6-luna';
 
 const CREATE_INITIAL_GREETING = (brandName?: string): CopilotMessage => {
   const brandMention =
-    brandName && brandName.trim() && brandName !== 'Znamka'
+    brandName && brandName.trim() && brandName !== 'Znamka' && brandName !== 'Brand'
       ? `**${brandName.trim()}**`
-      : 'vaše podjetje';
+      : 'your brand';
 
   return {
     id: `greeting_${Date.now()}`,
     role: 'assistant',
     modelUsed: DEFAULT_MODEL,
-    content: `Pozdravljeni! Sem vaš **osebni svetovalec za vidnost v AI iskalnikih**. Pomagam vam razumeti, kako ${brandMention} prepoznajo in priporočajo sodobni sistemi (ChatGPT, Perplexity, Gemini in Copilot).
+    content: `Hello! I'm your **AI search visibility assistant**. I help you understand how ${brandMention} is discovered and recommended across modern AI engines (ChatGPT, Perplexity, Gemini, and Copilot).
 
-**Kako vam lahko pomagam:**
-- 🎯 **Preverjanje priporočil:** Razložim vam, zakaj vas AI priporoči ali zakaj v določenih primerih predlaga konkurenco.
-- 💡 **Enostavni nasveti:** Pripravim vam točna navodila v preprostem jeziku, kaj dodati na spletno stran (cene, odgovore na vprašanja strank, kontaktne podatke).
-- 🔍 **Pregled podatkov:** Kliknete lahko na katerokoli kartico ali podatek na zaslonu in mi zastavite vprašanje.
+**How I can help:**
+- 🎯 **Recommendation checks:** Explain why AI recommends you—or why competitors appear ahead of you.
+- 💡 **Actionable guidance:** Give you clear, concrete steps on what to improve on your site (content, FAQs, structured data, and technical signals).
+- 🔍 **Element inspection:** Click any card or highlight text on the page to ask a question about it.
 
-Zastavite mi poljubno vprašanje spodaj ali izberite enega od predlaganih hitrih gumbov!`,
+Ask a question below or pick one of the suggested prompts to get started.`,
     timestamp: new Date().toISOString(),
   };
 };
@@ -98,15 +96,6 @@ export function CopilotDrawer({
   const brandName = activeCompany?.name || currentAudit?.brandName || '';
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = propsIsOpen !== undefined ? propsIsOpen : internalIsOpen;
-
-  const userCredits = getUserCredits(currentUser);
-  const [localRemainingCredits, setLocalRemainingCredits] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (userCredits && !userCredits.unlimited) {
-      setLocalRemainingCredits(userCredits.remaining);
-    }
-  }, [userCredits.remaining, userCredits.unlimited]);
 
   const setIsOpen = useCallback(
     (val: boolean | ((prev: boolean) => boolean)) => {
@@ -159,8 +148,8 @@ export function CopilotDrawer({
                 return {
                   ...m,
                   content: m.content
-                    .replace(/podjetje \*\*Znamka\*\*/g, 'vaše podjetje')
-                    .replace(/podjetje Znamka/g, 'vaše podjetje'),
+                    .replace(/podjetje \*\*Znamka\*\*/g, 'your brand')
+                    .replace(/podjetje Znamka/g, 'your brand'),
                 };
               }
               return m;
@@ -187,7 +176,7 @@ export function CopilotDrawer({
     const newThreadId = `th_${Date.now()}`;
     const initialThread: CopilotThread = {
       id: newThreadId,
-      title: 'Uvodni posvet',
+      title: 'Getting started',
       messages: [CREATE_INITIAL_GREETING(brandName)],
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -242,7 +231,7 @@ export function CopilotDrawer({
     const newId = `th_${Date.now()}`;
     const newThread: CopilotThread = {
       id: newId,
-      title: `Pogovor #${threads.length + 1}`,
+      title: `Chat #${threads.length + 1}`,
       messages: [CREATE_INITIAL_GREETING(brandName)],
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -382,8 +371,8 @@ export function CopilotDrawer({
         activeCompany: activeCompany || undefined,
         attachedElement: inspectedElement || (selectedText ? {
           elementId: 'text-selection',
-          section: 'Izbrano besedilo',
-          title: 'Izbrano besedilo',
+          section: 'Selected text',
+          title: 'Selected text',
           snippet: selectedText,
         } : null),
       };
@@ -394,31 +383,20 @@ export function CopilotDrawer({
         body: JSON.stringify(payload),
       });
 
-      if (res.status === 402) {
-        updateActiveThreadMessages([
-          ...newMessages,
-          {
-            id: `quota_${Date.now()}`,
-            role: 'assistant',
-            content: '⚠️ Porabili ste vse kredite. Dokupite kredite (Nastavitve → Poraba) ali počakajte na obnovo paketa, nato nadaljujva pogovor.',
-            timestamp: new Date().toISOString(),
-          } as CopilotMessage,
-        ]);
-        if (onSpendingUpdated) onSpendingUpdated();
-        return;
-      }
-
       if (!res.ok) {
-        throw new Error(`HTTP error ${res.status}`);
+        let serverError = `HTTP error ${res.status}`;
+        try {
+          const errBody = await res.json();
+          if (errBody?.message) serverError = errBody.message;
+          else if (errBody?.error) serverError = errBody.error;
+        } catch {}
+        throw new Error(serverError);
       }
 
       const data = await res.json();
       const assistantMessage: CopilotMessage = data.message;
 
-      // Update session spend and remaining credits
-      if (typeof data.spend?.remainingCredits === 'number') {
-        setLocalRemainingCredits(data.spend.remainingCredits);
-      }
+      // Update session USD spend
       if (data.spend?.costUsd) {
         setSessionSpendUsd((prev) => {
           const next = Math.round((prev + data.spend.costUsd) * 100000) / 100000;
@@ -452,7 +430,7 @@ export function CopilotDrawer({
       const errMsg: CopilotMessage = {
         id: `err_${Date.now()}`,
         role: 'assistant',
-        content: `⚠️ Prišlo je do napake pri povezavi: ${err.message || 'Neznana napaka'}. Poskusite znova čez nekaj trenutkov.`,
+        content: `⚠️ Connection error: ${err.message || 'Unknown error'}. Please try again in a moment.`,
         timestamp: new Date().toISOString(),
       };
       updateActiveThreadMessages([...newMessages, errMsg]);
@@ -530,21 +508,21 @@ export function CopilotDrawer({
       const args = JSON.parse(argsStr);
       if (name === 'switch_tab') {
         const tabLabels: Record<string, string> = {
-          overview: 'Pregled',
-          technical: 'Lighthouse za GEO',
-          competitors: 'Konkurenca & Viri',
-          table: 'Diagnostična matrika',
-          responses: 'Odgovori AI modelov',
-          actions: 'Priporočeni ukrepi',
+          overview: 'Overview',
+          technical: 'Lighthouse for GEO',
+          competitors: 'Competitors & Sources',
+          table: 'Diagnostic Matrix',
+          responses: 'AI Model Responses',
+          actions: 'Recommended Actions',
         };
-        return `Preklop na zavihek: ${tabLabels[args.tab] || args.tab}`;
+        return `Switched to tab: ${tabLabels[args.tab] || args.tab}`;
       }
-      if (name === 'open_optimizer') return 'Odpiram GEO Content Optimizer';
-      if (name === 'open_ga4_modal') return 'Odpiram GA4 AI sledenje';
-      if (name === 'export_tasks') return `Pripravljam izvoz nalog (${args.format || 'markdown'})`;
-      if (name === 'highlight_element') return 'Označen element na strani';
+      if (name === 'open_optimizer') return 'Opening GEO Content Optimizer';
+      if (name === 'open_ga4_modal') return 'Opening GA4 AI tracking';
+      if (name === 'export_tasks') return `Preparing task export (${args.format || 'markdown'})`;
+      if (name === 'highlight_element') return 'Highlighted element on page';
     } catch {}
-    return `Izvedba orodja: ${name}`;
+    return `Running tool: ${name}`;
   };
 
   return (
@@ -556,7 +534,7 @@ export function CopilotDrawer({
             type="button"
             onClick={() => setIsOpen(true)}
             className="clay-focus group flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-zinc-950 text-white border border-zinc-800 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.28)] hover:bg-zinc-900 active:scale-[0.98] transition-all duration-150 cursor-pointer"
-            title="Odpri GEO Copilot (⌘K)"
+            title="Open GEO Copilot (⌘K)"
           >
             <Sparkles className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
             <span className="hidden sm:inline text-[12px] font-semibold tracking-tight text-white">
@@ -596,7 +574,7 @@ export function CopilotDrawer({
               </div>
 
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 font-mono text-[10px] text-zinc-600 bg-zinc-100 border border-zinc-200/80 rounded-md font-medium shrink-0">
-                Pripravljen
+                Ready
               </span>
             </div>
 
@@ -611,11 +589,11 @@ export function CopilotDrawer({
                     ? 'bg-emerald-500/10 text-emerald-600  border-emerald-500/40 shadow-xs'
                     : 'bg-zinc-100  text-zinc-600  border-zinc-200  hover:bg-zinc-200 '
                 }`}
-                title={isInspecting ? 'Prekliči označevanje' : 'Označi element na strani'}
+                title={isInspecting ? 'Cancel inspection' : 'Inspect element on page'}
               >
                 <Target className="w-3.5 h-3.5 text-emerald-600 " />
                 <span className="hidden sm:inline text-[11px]">
-                  {isInspecting ? 'Označi...' : 'Označi'}
+                  {isInspecting ? 'Inspecting...' : 'Inspect'}
                 </span>
               </button>
 
@@ -624,7 +602,7 @@ export function CopilotDrawer({
                 <button
                   onClick={() => setIsThreadsMenuOpen(!isThreadsMenuOpen)}
                   className="p-1.5 rounded-lg bg-zinc-100  hover:bg-zinc-200  text-zinc-600  border border-zinc-200  transition-colors cursor-pointer"
-                  title="Zgodovina pogovorov"
+                  title="Chat history"
                 >
                   <History className="w-3.5 h-3.5" />
                 </button>
@@ -633,12 +611,12 @@ export function CopilotDrawer({
                 {isThreadsMenuOpen && (
                   <div className="absolute top-9 right-0 z-50 w-64 rounded-xl bg-white  border border-zinc-200  shadow-2xl p-2 space-y-1">
                     <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-zinc-500  uppercase tracking-wider">
-                      <span>Pogovori</span>
+                      <span>Conversations</span>
                       <button
                         onClick={handleCreateNewThread}
                         className="p-1 rounded bg-zinc-100  hover:bg-zinc-200  text-zinc-800  flex items-center gap-1 text-[10px]"
                       >
-                        <Plus className="w-3 h-3" /> Nov
+                        <Plus className="w-3 h-3" /> New
                       </button>
                     </div>
                     <div className="max-h-56 overflow-y-auto space-y-0.5">
@@ -659,13 +637,13 @@ export function CopilotDrawer({
                           <div className="flex flex-col truncate pr-2">
                             <span className="truncate">{t.title}</span>
                             <span className="text-[10px] text-zinc-400 font-mono">
-                              {t.messages.length} sporočil
+                              {t.messages.length} {t.messages.length === 1 ? 'message' : 'messages'}
                             </span>
                           </div>
                           <button
                             onClick={(e) => handleDeleteThread(t.id, e)}
                             className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-500 transition-opacity"
-                            title="Izbriši pogovor"
+                            title="Delete conversation"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -680,7 +658,7 @@ export function CopilotDrawer({
               <button
                 onClick={handleCreateNewThread}
                 className="p-1.5 rounded-lg bg-zinc-100  hover:bg-zinc-200  text-zinc-600  border border-zinc-200  transition-colors cursor-pointer"
-                title="Nov pogovor"
+                title="New conversation"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -689,7 +667,7 @@ export function CopilotDrawer({
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-lg hover:bg-zinc-100  text-zinc-400 hover:text-zinc-600  transition-colors cursor-pointer"
-                title="Zapri (Esc)"
+                title="Close (Esc)"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -703,7 +681,7 @@ export function CopilotDrawer({
                 <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded bg-white  border border-emerald-300  text-xs text-emerald-800 ">
                   <div className="flex items-center gap-2 truncate">
                     <Target className="w-3.5 h-3.5 text-emerald-600  shrink-0" />
-                    <span className="font-semibold shrink-0">Označen element:</span>
+                    <span className="font-semibold shrink-0">Selected element:</span>
                     <span className="truncate font-mono text-[11px]">
                       {inspectedElement.title || inspectedElement.elementId}
                     </span>
@@ -711,7 +689,7 @@ export function CopilotDrawer({
                   <button
                     onClick={onClearInspectedElement}
                     className="p-0.5 hover:text-zinc-950  shrink-0 cursor-pointer"
-                    title="Odstrani označeni element"
+                    title="Remove selected element"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -722,13 +700,13 @@ export function CopilotDrawer({
                 <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded bg-white  border border-zinc-300  text-xs text-zinc-700 ">
                   <div className="flex items-center gap-2 truncate">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span className="font-semibold shrink-0">Izbrano besedilo:</span>
+                    <span className="font-semibold shrink-0">Selected text:</span>
                     <span className="truncate italic text-[11px]">"{selectedText.slice(0, 50)}..."</span>
                   </div>
                   <button
                     onClick={onClearSelectedText}
                     className="p-0.5 hover:text-zinc-950  shrink-0 cursor-pointer"
-                    title="Odstrani označeno besedilo"
+                    title="Remove selected text"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -741,7 +719,7 @@ export function CopilotDrawer({
           {activeToolName && (
             <div className="px-4 py-2 bg-zinc-50 border-b border-zinc-200 flex items-center gap-2 text-xs text-zinc-700 font-mono">
               <Wrench className="w-3.5 h-3.5 text-zinc-600 animate-spin" />
-              <span>Izvajam orodje: {activeToolName}...</span>
+              <span>Running tool: {activeToolName}...</span>
             </div>
           )}
 
@@ -790,7 +768,7 @@ export function CopilotDrawer({
                         >
                           <span className="flex items-center gap-1.5">
                             <BrainCircuit className="w-3 h-3 text-emerald-500" />
-                            Razmišljanje modela
+                            Model reasoning
                           </span>
                           {isThinkingOpen ? (
                             <ChevronDown className="w-3 h-3" />
@@ -815,23 +793,13 @@ export function CopilotDrawer({
                       )}
                     </div>
 
-                    {/* Model & Status Footer (only for assistant messages) */}
-                    {!isUser && (
-                      <div className="mt-2 pt-1.5 border-t border-zinc-200/60 flex items-center justify-end text-[10px] font-mono">
-                        <span className="text-zinc-600 font-medium flex items-center gap-1">
-                          <Coins className="w-3 h-3 text-amber-500" />
-                          <span>
-                            {msg.id.startsWith('greeting_')
-                              ? '0 kreditov'
-                              : (() => {
-                                  const c = chargeCredits(msg.costUsd || 0.005);
-                                  if (c === 1) return '1 kredit';
-                                  if (c === 2) return '2 kredita';
-                                  if (c === 3 || c === 4) return `${c} krediti`;
-                                  return `${c} kreditov`;
-                                })()}
-                          </span>
-                        </span>
+                    {/* Optional real USD cost footer (only shown when costUsd > 0) */}
+                    {!isUser && !msg.id.startsWith('greeting_') && typeof msg.costUsd === 'number' && msg.costUsd > 0 && (
+                      <div className="mt-2 pt-1.5 border-t border-zinc-200/60 flex items-center justify-end gap-2 text-[10px] font-mono text-zinc-500">
+                        {typeof msg.tokensUsed === 'number' && msg.tokensUsed > 0 && (
+                          <span>{msg.tokensUsed.toLocaleString()} tok</span>
+                        )}
+                        <span>${msg.costUsd < 0.01 ? msg.costUsd.toFixed(4) : msg.costUsd.toFixed(3)}</span>
                       </div>
                     )}
                   </div>
@@ -843,7 +811,7 @@ export function CopilotDrawer({
               <div className="flex gap-2.5 justify-start">
                 <div className="bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2.5 text-zinc-600 text-xs flex items-center gap-2 font-mono">
                   <Loader2 className="w-3.5 h-3.5 text-zinc-500 animate-spin" />
-                  <span>Pripravljam odgovor…</span>
+                  <span>Generating response…</span>
                 </div>
               </div>
             )}
@@ -856,32 +824,32 @@ export function CopilotDrawer({
             <div className="p-3 border-t border-zinc-200  bg-zinc-50/50 ">
               <div className="text-[11px] text-zinc-500  font-medium mb-1.5 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
-                <span>Priporočena vprašanja:</span>
+                <span>Suggested questions:</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <button
-                  onClick={() => handleSendMessage('Kaj deluje v GEO 2.0 v septembru 2026 v primerjavi z osnovno študijo KDD 2024?')}
+                  onClick={() => handleSendMessage('What works in GEO 2.0 in late 2026 compared to the original KDD 2024 study?')}
                   className="px-2.5 py-1 rounded-full bg-white  hover:bg-zinc-100  border border-zinc-200  text-xs text-zinc-700  hover:text-zinc-950  transition-colors truncate cursor-pointer shadow-2xs"
                 >
                   ⚡ GEO 2.0 (2026 vs 2024)
                 </button>
                 <button
-                  onClick={() => handleSendMessage('Kako SearchGPT in Perplexity dekomponirata poizvedbe za mojo panogo (Agentic Query Decomposition)?')}
+                  onClick={() => handleSendMessage('How do SearchGPT and Perplexity decompose queries for my industry (Agentic Query Decomposition)?')}
                   className="px-2.5 py-1 rounded-full bg-white  hover:bg-zinc-100  border border-zinc-200  text-xs text-zinc-700  hover:text-zinc-950  transition-colors truncate cursor-pointer shadow-2xs"
                 >
-                  🧩 Agentic pod-poizvedbe
+                  🧩 Agentic sub-queries
                 </button>
                 <button
-                  onClick={() => handleSendMessage('Pokaži mi tehnične stebre, Cloudflare WAF analizo in llms.txt za mojo stran')}
+                  onClick={() => handleSendMessage('Show me the technical pillars, Cloudflare WAF analysis, and llms.txt status for my site')}
                   className="px-2.5 py-1 rounded-full bg-white  hover:bg-zinc-100  border border-zinc-200  text-xs text-zinc-700  hover:text-zinc-950  transition-colors truncate cursor-pointer shadow-2xs"
                 >
-                  🛡️ Preglej WAF & stebre
+                  🛡️ Check WAF & pillars
                 </button>
                 <button
-                  onClick={() => handleSendMessage('Primerjaj mojo uvrstitev z vodilnimi konkurenti v panogi in kje izgubljam priporočila')}
+                  onClick={() => handleSendMessage('Compare my ranking against top competitors in my industry and show where I am losing recommendations')}
                   className="px-2.5 py-1 rounded-full bg-white  hover:bg-zinc-100  border border-zinc-200  text-xs text-zinc-700  hover:text-zinc-950  transition-colors truncate cursor-pointer shadow-2xs"
                 >
-                  🎯 Analiziraj tekmece
+                  🎯 Analyze competitors
                 </button>
               </div>
             </div>
@@ -898,13 +866,13 @@ export function CopilotDrawer({
                 onKeyDown={handleKeyDown}
                 placeholder={
                   inspectedElement
-                    ? `Vprašaj o [${inspectedElement.title || 'elementu'}]...`
+                    ? `Ask about [${inspectedElement.title || 'element'}]...`
                     : selectedText
-                    ? 'Vprašaj o izbranem besedilu...'
-                    : 'Vprašaj GEO Copilot (npr. "kako izboljšam GEO rezultat?", "preveri WAF zaščito")...'
+                    ? 'Ask about the selected text...'
+                    : 'Ask GEO Copilot (e.g., "how can I improve my GEO score?", "check WAF protection")...'
                 }
                 rows={1}
-                aria-label="Sporočilo za GEO Copilot"
+                aria-label="Message for GEO Copilot"
                 className="w-full bg-transparent text-zinc-900  text-xs sm:text-sm placeholder-zinc-400  focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg resize-none min-h-[44px] max-h-32 py-2 px-2"
               />
 
@@ -912,21 +880,17 @@ export function CopilotDrawer({
                 onClick={() => handleSendMessage()}
                 disabled={!input.trim() || isLoading}
                 className="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800   text-white  disabled:opacity-20 flex items-center justify-center transition-all shrink-0 cursor-pointer font-bold shadow-xs"
-                title="Pošlji sporočilo (Enter)"
+                title="Send message (Enter)"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>
             </div>
 
             <div className="flex items-center justify-between mt-2 px-1 text-[10px] text-zinc-400 font-mono">
-              <span>Enter pošlje • Shift+Enter nova vrstica</span>
-              <span className="text-zinc-600 font-medium flex items-center gap-1">
-                <Coins className="w-3 h-3 text-amber-500" />
-                <span>
-                  {userCredits.unlimited
-                    ? '∞ / ∞ kreditov'
-                    : `${formatCredits(localRemainingCredits ?? userCredits.remaining)} / ${formatCredits(userCredits.total || userCredits.monthly)} kreditov`}
-                </span>
+              <span>Enter to send · Shift+Enter for new line</span>
+              <span className="text-zinc-500 font-medium flex items-center gap-1">
+                <Cpu className="w-3 h-3 text-zinc-400" />
+                <span>BYOK · Local</span>
               </span>
             </div>
           </div>

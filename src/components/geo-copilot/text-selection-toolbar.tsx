@@ -119,7 +119,7 @@ export function TextSelectionToolbar({ onAskSelection }: TextSelectionToolbarPro
         className="flex items-center gap-2 px-3 py-1.5 bg-[#12141a]/95 text-zinc-200 text-xs font-semibold rounded-full shadow-2xl border border-white/[0.12] hover:border-zinc-400 hover:text-white transition-all group backdrop-blur-md cursor-pointer"
       >
         <Sparkles className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
-        <span>Vprašaj GEO Copilot</span>
+        <span>Ask GEO Copilot</span>
         <MessageSquarePlus className="w-3 h-3 text-zinc-500 group-hover:text-zinc-300" />
       </button>
     </div>
